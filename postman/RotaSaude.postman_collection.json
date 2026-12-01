@@ -1,0 +1,1472 @@
+{
+  "info": {
+    "name": "RotaSaúde API",
+    "description": "Collection da API JSON em /api/. Rode POST Entrar primeiro: o teste grava o cabeçalho Authorization na variável authorization. As telas HTML do sistema não entram aqui.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "Authorization",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{authorization}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "email",
+      "value": "admin@rotasaude.com.br"
+    },
+    {
+      "key": "senha",
+      "value": "admin123"
+    },
+    {
+      "key": "authorization",
+      "value": ""
+    },
+    {
+      "key": "veiculoId",
+      "value": "7"
+    },
+    {
+      "key": "modeloId",
+      "value": "1"
+    },
+    {
+      "key": "motoristaId",
+      "value": "1"
+    },
+    {
+      "key": "pontoId",
+      "value": "1"
+    },
+    {
+      "key": "pedidoId",
+      "value": "1"
+    },
+    {
+      "key": "usuarioId",
+      "value": "1"
+    },
+    {
+      "key": "categoriaId",
+      "value": "1"
+    },
+    {
+      "key": "destinoId",
+      "value": "1"
+    },
+    {
+      "key": "solicitacaoId",
+      "value": "1"
+    },
+    {
+      "key": "viagemId",
+      "value": "1"
+    },
+    {
+      "key": "anotacaoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Conta",
+      "item": [
+        {
+          "name": "POST Entrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entrar/",
+            "description": "Devolve o token e grava na variável token da collection. Não envia Authorization.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('authorization', 'Token ' + data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Sair",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sair/",
+            "description": "Apaga o token do usuário autenticado. Resposta 204."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Painel",
+      "item": [
+        {
+          "name": "GET Início",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/inicio/",
+            "description": "Indicadores, gráfico, viagens de hoje e disponibilidade."
+          }
+        },
+        {
+          "name": "GET Resumo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/resumo/",
+            "description": "Pendências, viagens ativas de hoje e últimas ações."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Frota",
+      "item": [
+        {
+          "name": "GET Modelos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/modelos/",
+            "description": "Modelos para o campo modelo do veículo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('modeloId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Veículos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veiculos/",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('veiculoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Veículo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veiculos/{{veiculoId}}/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Veículo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veiculos/",
+            "description": "Placa e chassi precisam ser únicos. tipo: ambulancia, van, micro_onibus ou carro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"van\",\n  \"modelo\": 1,\n  \"placa\": \"QWE-1A23\",\n  \"chassi\": \"8AWZZZ377VT009991\",\n  \"ano\": 2024,\n  \"capacidade\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('veiculoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Veículo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veiculos/{{veiculoId}}/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"van\",\n  \"modelo\": 1,\n  \"placa\": \"QWE-1A23\",\n  \"chassi\": \"8AWZZZ377VT009991\",\n  \"ano\": 2024,\n  \"capacidade\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE Veículo",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veiculos/{{veiculoId}}/",
+            "description": "204 se apagou. 409 se o veículo já tem viagem. No banco de demo, os pk 1 e 2 têm viagem."
+          }
+        },
+        {
+          "name": "POST Status do veículo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/veiculos/{{veiculoId}}/status/",
+            "description": "status: disponivel, em_viagem ou manutencao.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"manutencao\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET Motoristas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/motoristas/",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('motoristaId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Motorista",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/motoristas/{{motoristaId}}/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Motorista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/motoristas/",
+            "description": "CPF e CNH únicos. A lista devolve o CPF mascarado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Paula Ferreira\",\n  \"cpf\": \"23456789254\",\n  \"cnh\": \"01234502222\",\n  \"categoria_cnh\": \"D\",\n  \"validade_cnh\": \"2027-12-31\",\n  \"telefone\": \"\",\n  \"curso_emergencia\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('motoristaId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Motorista",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/motoristas/{{motoristaId}}/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Paula Ferreira\",\n  \"cpf\": \"23456789254\",\n  \"cnh\": \"01234502222\",\n  \"categoria_cnh\": \"D\",\n  \"validade_cnh\": \"2028-06-30\",\n  \"telefone\": \"17999990000\",\n  \"curso_emergencia\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET Pontos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pontos/",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('pontoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Ponto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pontos/{{pontoId}}/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Ponto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pontos/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"UBS Vila Nova\",\n  \"endereco\": \"Rua das Flores, 120, Vila Nova\",\n  \"cep\": \"15400-000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('pontoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Ponto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pontos/{{pontoId}}/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"UBS Vila Nova\",\n  \"endereco\": \"Rua das Flores, 200, Vila Nova\",\n  \"cep\": \"15400-000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE Ponto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pontos/{{pontoId}}/",
+            "description": "Não apaga a linha: desativa o ponto. Recusa se for o último ponto ativo."
+          }
+        },
+        {
+          "name": "GET Pedidos de ponto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos-ponto/",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('pedidoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Pedido de ponto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos-ponto/{{pedidoId}}/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Pedido de ponto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos-ponto/",
+            "description": "Quem pede é o perfil com o módulo Solicitações. Quem lista, aprova e recusa é a Frota.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"UBS Jardim\",\n  \"endereco\": \"Rua Nova, 10, Centro\",\n  \"cep\": \"\",\n  \"justificativa\": \"varios pacientes da regiao\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('pedidoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Aprovar pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos-ponto/{{pedidoId}}/aprovar/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Recusar pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pedidos-ponto/{{pedidoId}}/recusar/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Ja existe um ponto proximo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contas",
+      "item": [
+        {
+          "name": "GET Usuários",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/",
+            "description": "Somente administrador."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('usuarioId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Usuário",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Usuário",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/",
+            "description": "perfil: atendente, auxadm ou administrativo. Já entra com acesso liberado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Novo Atendente\",\n  \"email\": \"novo@rotasaude.com.br\",\n  \"senha\": \"senha123\",\n  \"perfil\": \"atendente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('usuarioId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Alternar acesso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/usuarios/{{usuarioId}}/acesso/",
+            "description": "Liga ou desliga is_active. O administrador não pode ser desativado."
+          }
+        },
+        {
+          "name": "GET Permissões",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/permissoes/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Permissão",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/permissoes/",
+            "description": "modulo configurável: inicio, solicitacoes, viagens ou frota.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"atendente\",\n  \"modulo\": \"frota\",\n  \"liberado\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Solicitações",
+      "item": [
+        {
+          "name": "GET Categorias",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/categorias/",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('categoriaId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Destinos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/destinos/",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('destinoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Solicitações",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/?status=&q=",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('solicitacaoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Solicitação",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/{{solicitacaoId}}/",
+            "description": "Inclui o histórico."
+          }
+        },
+        {
+          "name": "POST Solicitação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/",
+            "description": "tipo: consulta, hemodialise, exame, cirurgia ou fisioterapia. mobilidade: anda, cadeira ou maca. Data a partir de hoje.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paciente\": \"Maria da Silva\",\n  \"telefone\": \"17900000000\",\n  \"tipo\": \"consulta\",\n  \"categoria\": 1,\n  \"ponto_embarque\": 1,\n  \"destino\": 1,\n  \"data\": \"2026-11-16\",\n  \"horario\": \"07:00\",\n  \"mobilidade\": \"anda\",\n  \"acompanhante\": false,\n  \"observacoes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('solicitacaoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Solicitação",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/{{solicitacaoId}}/",
+            "description": "Só pendente ou aprovada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paciente\": \"Maria da Silva\",\n  \"telefone\": \"17900000000\",\n  \"tipo\": \"consulta\",\n  \"categoria\": 1,\n  \"ponto_embarque\": 1,\n  \"destino\": 1,\n  \"data\": \"2026-11-16\",\n  \"horario\": \"08:00\",\n  \"mobilidade\": \"anda\",\n  \"acompanhante\": true,\n  \"observacoes\": \"Levar documento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Aprovar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/{{solicitacaoId}}/aprovar/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Recusar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/{{solicitacaoId}}/recusar/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Sem vaga nesta data\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Cancelar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/solicitacoes/{{solicitacaoId}}/cancelar/",
+            "description": "Só a partir de pendente ou aprovada."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Viagens",
+      "item": [
+        {
+          "name": "GET Viagens do dia",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/?data=2026-11-16",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('viagemId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Disponibilidade",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/disponibilidade/?data=2026-11-16&saida=08:00&duracao=2",
+            "description": ""
+          }
+        },
+        {
+          "name": "GET Viagem",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/{{viagemId}}/",
+            "description": "Inclui passageiros e paradas."
+          }
+        },
+        {
+          "name": "POST Programar viagem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/",
+            "description": "saida de 05:00 a 19:30, de meia em meia hora. duracao_horas de 1 a 12. solicitacoes é uma lista de ids aprovados.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"data\": \"2026-11-16\",\n  \"saida\": \"07:00\",\n  \"duracao_horas\": 2,\n  \"veiculo\": 7,\n  \"motorista\": 1,\n  \"solicitacoes\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('viagemId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Iniciar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/{{viagemId}}/iniciar/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Embarque",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/{{viagemId}}/embarque/",
+            "description": "Alterna embarcou. A viagem precisa estar em andamento.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitacao\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Concluir",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/{{viagemId}}/concluir/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Cancelar viagem",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/viagens/{{viagemId}}/cancelar/",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Caderno",
+      "item": [
+        {
+          "name": "GET Anotações",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/?f=todas&q=",
+            "description": "Só as anotações de quem está logado. O atendente tem o módulo; o administrador não. f: todas, lembretes, fixadas ou concluidas."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('anotacaoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Anotação",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/{{anotacaoId}}/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Anotação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/",
+            "description": "cor de 0 a 4. Use o token do atendente.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Lembrete\",\n  \"texto\": \"Ligar para o paciente\",\n  \"cor\": 0,\n  \"fixada\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    const item = Array.isArray(data) ? data[0] : data;",
+                  "    if (item && item.id) pm.collectionVariables.set('anotacaoId', item.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Anotação",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/{{anotacaoId}}/",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Lembrete\",\n  \"texto\": \"Ligar para o paciente amanhã\",\n  \"cor\": 1,\n  \"fixada\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Concluir anotação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/{{anotacaoId}}/concluir/",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST Adiar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/{{anotacaoId}}/adiar/",
+            "description": "1440 adia para amanhã às 08:00.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"minutos\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST Avisado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/avisado/",
+            "description": "Marca os lembretes vencidos como já mostrados. Resposta 204."
+          }
+        },
+        {
+          "name": "DELETE Anotação",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/anotacoes/{{anotacaoId}}/",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ]
+}
